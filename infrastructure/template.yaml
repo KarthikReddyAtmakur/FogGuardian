@@ -1,0 +1,261 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FogGuardian guest and authenticated API and due-journey worker
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [demo, test, production]
+    Default: demo
+  Origin:
+    Type: String
+    AllowedPattern: 'https://main\.[a-z0-9]+\.amplifyapp\.com'
+  DomainPrefix:
+    Type: String
+    AllowedPattern: 'fogguardian-demo-[a-z0-9]+'
+  SecretArn:
+    Type: String
+    AllowedPattern: 'arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:fogguardian/providers-[A-Za-z0-9]{6}'
+  ScheduleEnd:
+    Type: String
+    Default: '1970-01-01T00:00:00Z'
+    Description: UTC stop time for the approved short test window
+    AllowedPattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  IntervalMinutes:
+    Type: Number
+    AllowedValues: [15,30,60]
+    Default: 15
+  ScheduleState:
+    Type: String
+    AllowedValues: [ENABLED, DISABLED]
+    Default: DISABLED
+  AIProvider:
+    Type: String
+    AllowedValues: [gemini,disabled]
+    Default: gemini
+  GeminiModel:
+    Type: String
+    Default: gemini-3.1-flash-lite
+  RoutingBase:
+    Type: String
+    AllowedValues: [https://api.heigit.org/openrouteservice/v2]
+    Default: https://api.heigit.org/openrouteservice/v2
+Rules:
+  RequireStopTime:
+    RuleCondition: !Equals [!Ref ScheduleState, ENABLED]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref ScheduleEnd, '1970-01-01T00:00:00Z']]
+        AssertDescription: An enabled schedule needs a UTC stop time
+Conditions:
+  Testing: !Equals [!Ref ScheduleState, ENABLED]
+Globals:
+  Function:
+    Tags:
+      Project: FogGuardian
+      Environment: !Ref Environment
+    Runtime: python3.12
+    Architectures: [arm64]
+    MemorySize: 512
+    Environment:
+      Variables:
+        SCHEDULE_STATE: !Ref ScheduleState
+        TABLE: !Ref Trips
+        TOPIC: !Ref Alerts
+        EMAIL_OWNER: ''
+        SCHEDULE_END: !Ref ScheduleEnd
+        ORIGIN: !Ref Origin
+        INTERVAL: !Ref IntervalMinutes
+Resources:
+  Trips:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      Tags:
+        - {Key: Project, Value: FogGuardian}
+        - {Key: Environment, Value: !Ref Environment}
+      TableName: !Sub '${AWS::StackName}-trips'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: owner, AttributeType: S}
+        - {AttributeName: id, AttributeType: S}
+        - {AttributeName: queue, AttributeType: S}
+        - {AttributeName: due, AttributeType: N}
+      KeySchema:
+        - {AttributeName: owner, KeyType: HASH}
+        - {AttributeName: id, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: Schedule
+          KeySchema:
+            - {AttributeName: queue, KeyType: HASH}
+            - {AttributeName: due, KeyType: RANGE}
+          Projection: {ProjectionType: KEYS_ONLY}
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Tags:
+        - {Key: Project, Value: FogGuardian}
+        - {Key: Environment, Value: !Ref Environment}
+      TopicName: !Sub '${AWS::StackName}-alerts'
+  Pool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTier: LITE
+      UserPoolTags: {Project: FogGuardian, Environment: !Ref Environment}
+      UserPoolName: !Sub '${AWS::StackName}-users'
+      # Username sign-in preserves existing accounts without an email address.
+      AliasAttributes: [email]
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: false}
+      AutoVerifiedAttributes: [email]
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+      VerificationMessageTemplate:
+        DefaultEmailOption: CONFIRM_WITH_CODE
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - {Name: verified_email, Priority: 1}
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+  PoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties: {Domain: !Ref DomainPrefix, UserPoolId: !Ref Pool}
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub '${AWS::StackName}-web'
+      UserPoolId: !Ref Pool
+      GenerateSecret: false
+      EnableTokenRevocation: true
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      ReadAttributes: [email, email_verified, name]
+      WriteAttributes: [email, name]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Sub '${Origin}/']
+      LogoutURLs: [!Sub '${Origin}/']
+      PreventUserExistenceErrors: ENABLED
+  Gateway:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Tags: {Project: FogGuardian, Environment: !Ref Environment}
+      StageName: '$default'
+      DefaultRouteSettings: {ThrottlingRateLimit: 4, ThrottlingBurstLimit: 8}
+      # ANY otherwise captures preflight before Gateway can answer it.
+      DefinitionBody:
+        openapi: '3.0.1'
+        info:
+          title: !Sub '${AWS::StackName}-http'
+          version: '1.0'
+        paths:
+          /api/v1/guest:
+            post:
+              # Match the SAM HttpApi per-method NONE override. Empty lists inherit the JWT default.
+              security: [{NONE: []}]
+              responses:
+                '200': {description: Public planner operation}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                payloadFormatVersion: '2.0'
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Application.Arn}/invocations'
+          /api/v1/{proxy+}:
+            options:
+              security: []
+              responses:
+                '204': {description: CORS preflight}
+              x-amazon-apigateway-integration:
+                type: aws_proxy
+                httpMethod: POST
+                payloadFormatVersion: '2.0'
+                uri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Application.Arn}/invocations'
+      CorsConfiguration:
+        AllowOrigins: [!Ref Origin]
+        AllowMethods: [GET, POST, DELETE, PATCH, OPTIONS]
+        AllowHeaders: [authorization, content-type, x-mode]
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Pool}'
+              audience: [!Ref Client]
+  ApiLog:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api', RetentionInDays: 7}
+  WorkerLog:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-worker', RetentionInDays: 7}
+  Application:
+    Type: AWS::Serverless::Function
+    DependsOn: ApiLog
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-api'
+      CodeUri: ../backend/
+      Handler: app.main.handler
+      Timeout: 28
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-api'
+      Environment:
+        Variables:
+          CLIENT_ID: !Ref Client
+          GUEST_ANALYSES: '5'
+          MEMBER_ANALYSES: '15'
+          MEMBER_CHAT: '8'
+          DAILY_SEARCH: '320'
+          DAILY_DIRECTIONS: '100'
+          DAILY_WEATHER: '120'
+          DAILY_GEMINI: '36'
+          SECRET_ARN: !Ref SecretArn
+          AI_PROVIDER: !Ref AIProvider
+          GEMINI_MODEL: !Ref GeminiModel
+          ENABLE_BEDROCK: 'false'
+          ORS_BASE_URL: !Ref RoutingBase
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Gateway
+            Path: /api/v1/{proxy+}
+            Method: ANY
+  Worker:
+    Type: AWS::Serverless::Function
+    DependsOn: WorkerLog
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-worker'
+      CodeUri: ../backend/
+      Handler: app.monitor.scheduled
+      Timeout: 180
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-worker'
+  Timer:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub '${AWS::StackName}-timer'
+      ScheduleExpression: !Sub 'rate(${IntervalMinutes} minutes)'
+      # Scheduler's CloudFormation provider requires milliseconds in UTC.
+      EndDate: !If
+        - Testing
+        - !Join ['', [!Select [0, !Split ['Z', !Ref ScheduleEnd]], '.000Z']]
+        - !Ref 'AWS::NoValue'
+      State: !Ref ScheduleState
+      FlexibleTimeWindow: {Mode: 'OFF'}
+      Target:
+        Arn: !GetAtt Worker.Arn
+        RoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-timer'
+        RetryPolicy: {MaximumRetryAttempts: 1, MaximumEventAgeInSeconds: 120}
+Outputs:
+  Endpoint: {Value: !Sub 'https://${Gateway}.execute-api.${AWS::Region}.amazonaws.com'}
+  ClientId: {Value: !Ref Client}
+  Login: {Value: !Sub 'https://${DomainPrefix}.auth.${AWS::Region}.amazoncognito.com'}
+  Topic: {Value: !Ref Alerts}
+  Table: {Value: !Ref Trips}
+  PoolId: {Value: !Ref Pool}
+  ScheduleName: {Value: !Ref Timer}
+  Monitoring: {Value: !Ref ScheduleState}
+  StopsAt: {Condition: Testing, Value: !Ref ScheduleEnd}
+  ApiFunction: {Value: !Ref Application}
+  MonitoringFunction: {Value: !Ref Worker}

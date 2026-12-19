@@ -1,0 +1,653 @@
+/* Public entrance and identity views */
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #184b90;
+  margin-top: 20px;
+  align-items: center;
+}
+.hero-links a {
+  padding: 6px 0;
+}
+header nav {
+  gap: clamp(14px, 1.7vw, 30px);
+}
+header .wrap {
+  width: min(93%, 1330px);
+}
+.account-mode .bar,
+.account-mode aside,
+.account-mode #safety {
+  display: none !important;
+}
+#workspace.account-mode {
+  display: block;
+  background: linear-gradient(125deg, #eff8ff, #f8fcff 62%, #dcefff);
+}
+.account-mode .page {
+  width: 100%;
+  padding: 0;
+  max-width: none;
+}
+#view > .access-layout {
+  max-width: 1900px;
+  margin: 0 auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+.journey-art {
+  padding: clamp(36px, 4.8vw, 90px);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background: #dcefff url("../assets/winter.jpg") 70% center/cover;
+}
+.journey-art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    155deg,
+    #f8fcfffa 1%,
+    #eff8fff0 23%,
+    #eff8ff91 46%,
+    transparent 69%
+  );
+}
+.journey-art .brand {
+  font-size: clamp(23px, 2vw, 34px);
+}
+.journey-art .brand img {
+  height: 1.65em;
+}
+.art-copy {
+  margin-top: clamp(42px, 7vh, 90px);
+  z-index: 1;
+}
+.art-copy h2 {
+  font-size: clamp(48px, 5vw, 90px);
+  line-height: 1.04;
+  letter-spacing: -0.062em;
+  margin: 0 0 19px;
+}
+.art-copy em {
+  font-style: normal;
+  color: #2563eb;
+}
+.art-copy p {
+  font-size: clamp(16px, 1.26vw, 23px);
+  font-weight: 600;
+  line-height: 1.6;
+  color: #2b4765;
+  max-width: 26em;
+}
+.art-copy ul {
+  margin: 27px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.art-copy li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 750;
+  color: #123962;
+  font-size: clamp(13px, 1vw, 17px);
+  text-shadow: 0 1px 7px #fff;
+}
+.art-copy li svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 12px;
+  color: #155fd7;
+  background: #ffffffed;
+  box-shadow: var(--shadow);
+}
+.form-wrap {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 36px clamp(25px, 4vw, 85px);
+  min-width: 0;
+}
+.auth-card {
+  width: min(100%, 490px);
+  padding: clamp(24px, 3vw, 44px);
+  border: 1px solid white;
+  background: #ffffffed;
+  box-shadow:
+    0 20px 75px #2b64931c,
+    0 3px 12px #2556730a;
+  backdrop-filter: blur(15px);
+  border-radius: 30px;
+  animation: rise 0.4s ease-out;
+}
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 21px;
+}
+.auth-top span,
+.success-mark {
+  display: grid;
+  place-items: center;
+  color: #2563eb;
+  background: #e9f4ff;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+}
+.auth-top span svg,
+.success-mark svg {
+  width: 26px;
+  height: 26px;
+}
+.auth-card a:not(.btn),
+#resend,
+.guest-tip a,
+.form-error a {
+  color: #1557c9;
+  font-weight: 800;
+}
+.auth-top a:not(.btn) {
+  color: #405c7a;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  padding: 10px 0;
+}
+.auth-top a svg {
+  width: 16px;
+}
+.auth-card h1,
+.welcome h1 {
+  font-size: clamp(28px, 2.4vw, 39px);
+  overflow-wrap: anywhere;
+  letter-spacing: -0.05em;
+}
+.auth-card > p {
+  margin: 9px 0 25px;
+  font-size: 15px;
+}
+#access,
+#auth-inputs {
+  gap: 16px;
+  display: grid;
+}
+.auth-field label {
+  margin-bottom: 7px;
+}
+.auth-field div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.auth-field div > svg {
+  position: absolute;
+  left: 15px;
+  color: #51739a;
+  width: 18px;
+}
+.auth-field input {
+  border-color: #cdddec;
+  border-radius: 13px;
+  padding: 13px 14px 13px 43px;
+  height: 52px;
+  color: #122f50;
+  background: #fbfdff;
+}
+.auth-field input:is([name="password"], [name="newPass"], [name="confirm"]) {
+  padding-right: 46px;
+}
+.auth-field input:focus {
+  border-color: #2563eb;
+  outline: 0;
+  background: white;
+  box-shadow: 0 0 0 4px #2563eb18;
+}
+.auth-field input::placeholder {
+  font-size: 14px;
+  color: #637a94;
+}
+.auth-field input:user-invalid {
+  border-color: #ca5267;
+}
+.eye {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 4px;
+  height: 44px;
+  width: 42px;
+  border-radius: 10px;
+  color: #426185;
+}
+.eye:hover,
+.eye[aria-pressed="true"] {
+  background: var(--sky);
+  color: #1557c9;
+}
+.eye svg {
+  animation: rise 0.18s;
+}
+.forgot {
+  justify-self: end;
+  font-size: 14px;
+  margin-top: -8px;
+  padding: 5px 0;
+}
+.auth-card .primary,
+.guest-link {
+  width: 100%;
+  gap: 10px;
+}
+.auth-note,
+.separator,
+.secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--text);
+  gap: 5px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.auth-note {
+  margin: 21px 0 0;
+}
+.separator {
+  margin: 17px 0;
+  gap: 15px;
+}
+.separator:before,
+.separator:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.secure {
+  margin-top: 22px;
+  font-size: 12px;
+}
+.secure svg {
+  width: 16px;
+  color: #138266;
+}
+.enrol {
+  width: min(100%, 545px);
+  padding-block: 28px;
+}
+.enrol h1 {
+  font-size: clamp(25px, 2.2vw, 32px);
+}
+.enrol .auth-top {
+  margin-bottom: 13px;
+}
+.enrol > p {
+  margin-bottom: 17px;
+}
+.enrol #auth-inputs,
+.enrol #access {
+  gap: 12px;
+}
+.enrol .auth-field input {
+  height: 46px;
+}
+.enrol .auth-note,
+.enrol .secure {
+  margin-top: 12px;
+}
+.enrol .separator {
+  margin: 10px 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.auth-field,
+.pair,
+.auth-card,
+.member-grid > * {
+  min-width: 0;
+}
+.quality {
+  display: grid;
+  margin-top: -7px;
+  gap: 4px;
+}
+.quality meter {
+  width: 100%;
+  height: 9px;
+  accent-color: #08765a;
+}
+.quality small,
+.agree {
+  font-size: 12px;
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.agree input {
+  flex-shrink: 0;
+}
+.auth-card .form-error {
+  color: #9a1834;
+  font-size: 14px;
+}
+.auth-card .form-error:empty {
+  display: none;
+}
+#resend {
+  padding: 8px;
+  font-size: 14px;
+}
+#resend:disabled {
+  color: #536e8c;
+}
+.sending svg {
+  display: none;
+}
+.sending:after {
+  content: "";
+  border: 2px solid #fff8;
+  border-top-color: white;
+  border-radius: 50%;
+  height: 16px;
+  width: 16px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.success-mark {
+  background: #ddf7ef;
+  color: #087953;
+  margin-bottom: 20px;
+  animation: rise 0.4s;
+}
+.guest-tip,
+.weather-now {
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #e5f3ff;
+  font-size: 14px;
+  color: #204b75;
+}
+.weather-now {
+  background: #ddf7ef;
+  color: #165942;
+}
+.weather-now svg {
+  margin-right: 6px;
+}
+.welcome {
+  background:
+    linear-gradient(90deg, #fafdfffa 12%, #eff8ffed 49%, #ffffff19),
+    url("../assets/winter.jpg") center 64% / cover;
+  padding: clamp(24px, 3vw, 54px);
+}
+.welcome .row {
+  gap: 18px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #dcefff;
+  color: #1546aa;
+  border: 3px solid white;
+  box-shadow: var(--shadow);
+  font-size: 24px;
+  font-weight: 800;
+}
+.member-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+  gap: 22px;
+  overflow-wrap: anywhere;
+}
+.member-grid h2 {
+  font-size: 22px;
+  margin: 4px 0 16px;
+}
+.member-grid .actions {
+  margin-top: 16px;
+}
+.saved-row {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.saved-row small {
+  display: block;
+  margin-top: 6px;
+}
+.saved-row .actions {
+  margin: 0;
+}
+.invitation {
+  max-width: 600px;
+  margin: 8vh auto;
+  padding: clamp(22px, 5vw, 58px);
+}
+.invitation h1 {
+  margin: 24px 0 14px;
+  font-size: clamp(24px, 3vw, 35px);
+}
+.blank {
+  padding: 24px 0;
+  text-align: center;
+}
+.blank > svg {
+  width: 38px;
+  height: 38px;
+  color: #2563eb;
+}
+.blank p {
+  margin-bottom: 20px;
+}
+#prefs {
+  margin-top: 24px;
+}
+#view .loading {
+  border-radius: 22px;
+  min-height: 195px;
+  background: linear-gradient(110deg, #fff 30%, #eff8ff 50%, #fff 70%);
+  background-size: 250% 100%;
+  animation: shine 2s ease-in-out infinite;
+}
+@keyframes shine {
+  to {
+    background-position: -170% 0;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1220px) {
+  header nav {
+    font-size: 13px;
+    gap: 13px;
+  }
+  header .brand {
+    font-size: 20px;
+  }
+  header .btn.small {
+    font-size: 13px;
+    padding: 11px;
+  }
+}
+@media (max-width: 1000px) {
+  .member-grid {
+    grid-template-columns: 1fr;
+  }
+  .journey-art {
+    padding: 38px 28px;
+  }
+  .form-wrap {
+    padding: 24px 18px;
+  }
+  .auth-card {
+    padding: 25px;
+  }
+  .art-copy p {
+    font-size: 15px;
+  }
+  #view > .access-layout {
+    grid-template-columns: 0.86fr 1.14fr;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  header nav.open {
+    gap: 0;
+  }
+  .auth-card .auth-note {
+    font-size: 13px;
+  }
+}
+@media (max-width: 820px) {
+  #view > .access-layout {
+    display: block;
+  }
+  .journey-art {
+    min-height: clamp(175px, 38vw, 275px);
+    background-position: 70% 60%;
+    padding: 24px 6% 45px;
+  }
+  .journey-art .brand {
+    font-size: 21px;
+  }
+  .journey-art:before {
+    background: linear-gradient(
+      110deg,
+      #f8fcffed 6%,
+      #eff8ffb0 31%,
+      transparent 75%
+    );
+  }
+  .art-copy {
+    margin-top: 18px;
+  }
+  .art-copy h2 {
+    font-size: clamp(31px, 7.5vw, 49px);
+    margin: 0;
+  }
+  .art-copy p,
+  .art-copy ul {
+    display: none;
+  }
+  .form-wrap {
+    margin-top: -30px;
+    padding: 0 14px 22px;
+  }
+  .auth-card {
+    padding: 22px;
+    border-radius: 23px;
+  }
+  .auth-top {
+    margin-bottom: 12px;
+  }
+  .auth-top span {
+    height: 38px;
+    width: 38px;
+    border-radius: 12px;
+  }
+  .auth-card > p {
+    font-size: 14px;
+    margin: 6px 0 18px;
+  }
+  .auth-field label {
+    font-size: 13px;
+  }
+  .auth-field input {
+    height: 48px;
+  }
+  .auth-card .primary,
+  .guest-link {
+    min-height: 48px;
+  }
+  .auth-note,
+  .secure {
+    margin-top: 15px;
+  }
+  .separator {
+    margin: 11px 0;
+  }
+  .hero-links {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .member-grid .actions .btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 480px) {
+  header .brand {
+    font-size: 18px;
+  }
+  header .brand img {
+    height: 31px;
+  }
+  header .btn.small {
+    font-size: 12px;
+    padding: 9px;
+    min-height: 40px;
+  }
+  header .wrap {
+    width: 94%;
+    gap: 4px;
+  }
+  header .menu {
+    width: 35px;
+  }
+  .auth-card {
+    padding: 18px;
+  }
+  .welcome .actions .btn {
+    width: 100%;
+  }
+  .hero-links {
+    justify-content: center;
+  }
+}
+@media print {
+  .guest-tip,
+  .hero-links,
+  .member-grid button {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .eye svg,
+  .success-mark,
+  #view .loading,
+  .sending:after {
+    animation: none !important;
+  }
+}

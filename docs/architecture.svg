@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="684" viewBox="0 0 1200 684">
+<title>FogGuardian execution paths</title>
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#2978cb"/></marker>
+ <style>text{font-family:Arial,sans-serif;fill:#102d53;font-size:19px;font-weight:bold}.caption{font-size:15px;fill:#466783;font-weight:normal}.box{fill:white;stroke:#c8ddf2;stroke-width:1.5}.flow{stroke:#2978cb;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+</defs>
+<rect width="1200" height="684" rx="26" fill="#f2f8ff"/>
+<text x="44" y="51" style="font-size:30px">FogGuardian</text><text x="260" y="50" class="caption">Deployed in us-east-1 · two stacks · public guest planner · private member records</text>
+<rect x="40" y="84" width="1120" height="405" rx="22" fill="#e4f1ff"/>
+<g class="box">
+<rect x="60" y="111" width="219" height="90" rx="14"/><rect x="354" y="111" width="211" height="90" rx="14"/><rect x="642" y="111" width="230" height="90" rx="14"/><rect x="937" y="111" width="201" height="90" rx="14"/>
+<rect x="60" y="251" width="219" height="77" rx="14"/><rect x="354" y="251" width="211" height="77" rx="14"/><rect x="642" y="251" width="230" height="77" rx="14"/><rect x="937" y="251" width="201" height="77" rx="14"/>
+<rect x="60" y="377" width="505" height="83" rx="14"/><rect x="642" y="377" width="230" height="83" rx="14"/><rect x="937" y="377" width="201" height="83" rx="14"/>
+</g>
+<g class="flow"><path d="M279 156H350"/><path d="M565 156H638"/><path d="M872 156H933"/><path d="M170 251V205"/><path d="M460 251V205"/><path d="M755 201V247"/><path d="M849 201V227H1037V247"/><path d="M565 418H638"/><path d="M755 377V332"/><path d="M872 418H933" stroke-dasharray="4 6" opacity="0.35"/><path d="M850 377V351H1037V332"/></g>
+<g text-anchor="middle">
+<text x="170" y="148">Amplify Hosting</text><text x="170" y="174" class="caption">Public files → browser</text>
+<text x="460" y="148">API Gateway</text><text x="460" y="174" class="caption">Guest POST · JWT · 4/s</text>
+<text x="755" y="148">Lambda · Mangum</text><text x="755" y="174" class="caption">FastAPI · risk engine · agent</text>
+<text x="1037" y="148">External services</text><text x="1037" y="174" class="caption">ORS · optional Gemini</text>
+<text x="170" y="282">Cognito</text><text x="170" y="307" class="caption">Signup · email · recovery</text>
+<text x="460" y="282">Cognito issuer</text><text x="460" y="307" class="caption">Signing keys</text>
+<text x="755" y="282">DynamoDB</text><text x="755" y="307" class="caption">Trips · profiles · limits · TTL</text>
+<text x="1037" y="282">Open-Meteo</text><text x="1037" y="307" class="caption">Hourly visibility</text>
+<text x="312" y="410">EventBridge Scheduler</text><text x="312" y="435" class="caption">Disabled after verification · 15 min when enabled</text>
+<text x="755" y="410">Worker Lambda</text><text x="755" y="435" class="caption">Recheck · deduplicate</text>
+<text x="1037" y="410">Amazon SNS</text><text x="1037" y="435" class="caption">No subscribers · off</text>
+</g>
+<text x="59" y="530">3 owner roles</text><text x="280" y="530" class="caption">Private S3 build · API-only secret</text><text x="649" y="530" class="caption">CloudWatch ← logs and Powertools metrics</text>
+<rect x="40" y="566" width="1120" height="84" rx="16" fill="#d9f6f4"/>
+<text x="60" y="600">Local runtime</text><text x="60" y="627" class="caption">Browser 5500 → FastAPI 8080 → SQLite · live HTTPS providers · local worker · explicit isolated simulation</text>
+</svg>

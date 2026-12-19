@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="600" viewBox="0 0 1050 600">
+<defs>
+ <pattern id="back" width="212" height="145" patternUnits="userSpaceOnUse">
+ <rect width="212" height="145" fill="#eef4ef"/>
+ <path d="M0 50Q42 10 46 51T93 89T120 145h-120M172 0l-20 22 60 50V0" fill="#dbebdc"/>
+ <path d="M0 35L35 46 80 42 143 66 212 35M110 0L143 66 110 145M0 100L70 85 137 107 212 100M35 0L74 74 35 145" stroke="#fff" stroke-width="2.5" fill="none"/>
+ <path d="M15 0L35 46 30 145M212 100L140 30 90 90 0 100" stroke="#cfded7" stroke-dasharray="4 4" fill="none"/>
+ </pattern>
+</defs>
+<rect width="1050" height="600" fill="url(#back)"/>
+<g fill="none" stroke="#c5e4f6" stroke-width="6" stroke-linejoin="round">
+<path d="M0 400Q200 340 270 398T420 412L480 372 508 389 523 360Q580 314 606 362T694 402L845 420 1050 500"/>
+<path d="M479 376C517 255 381 282 382 215S299 130 195 120" stroke-width="3"/>
+</g>
+<path d="M0 155Q168 301 321 208L427 153 543 183 621 167 770 180 905 319 1050 360M183 0L220 79 321 208 384 397 339 455 360 600M622 0L570 123 533 291 663 360 712 512 900 599M927 43L845 82 812 245 709 387 520 448 462 532 420 600" fill="none" stroke="#fffcf3" stroke-width="5"/>
+</svg>

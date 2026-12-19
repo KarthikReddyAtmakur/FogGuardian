@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare road visibility, weather and departure times on driving routes across India. Start planning as a guest with FogGuardian."
+    />
+    <link rel="canonical" href="https://main.d2joak1ogp9890.amplifyapp.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FogGuardian · See Beyond the Fog" />
+    <meta
+      property="og:description"
+      content="Explore route forecasts and compare departure times for your next drive across India."
+    />
+    <meta
+      property="og:url"
+      content="https://main.d2joak1ogp9890.amplifyapp.com/"
+    />
+    <meta
+      property="og:image"
+      content="https://main.d2joak1ogp9890.amplifyapp.com/assets/winter.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="A car on a winter road through snowy mountains at sunrise"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#eff8ff" />
+    <title>FogGuardian • Winter Travel Intelligence</title>
+    <link rel="icon" href="/assets/logo.svg" />
+    <link rel="preload" as="font" href="/vendor/manrope.woff2" crossorigin />
+    <link rel="stylesheet" href="/vendor/leaflet.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/access.css" />
+    <script defer src="/vendor/lucide.js"></script>
+    <script defer src="/vendor/leaflet.js"></script>
+    <script defer src="/vendor/chart.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div id="site">
+      <header>
+        <div class="wrap row">
+          <a class="brand" href="#home"
+            ><img src="/assets/logo.svg" alt="" />FogGuardian</a
+          >
+          <nav aria-label="Main">
+            <a href="/">Home</a><a href="/plan">Plan Journey</a
+            ><a href="/how-it-works">How It Works</a><a href="/about">About</a
+            ><a href="/login">Sign In</a>
+          </nav>
+          <a class="btn small" href="/register">Create Account</a>
+          <button
+            class="mobile quiet menu"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+          >
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </header>
+      <main id="content">
+        <section class="hero" id="home">
+          <div class="mist"></div>
+          <div class="snow"></div>
+          <div class="wrap stage">
+            <div class="copy">
+              <span class="tag"
+                ><i data-lucide="snowflake"></i> Winter Travel
+                Intelligence</span
+              >
+              <h1>See Beyond<br />the <em>Fog.</em></h1>
+              <p>
+                Plan smarter winter journeys with route-specific weather
+                intelligence, AI-powered recommendations and proactive
+                monitoring.
+              </p>
+              <div class="actions">
+                <a href="/plan" class="btn"
+                  >Plan My Journey <i data-lucide="arrow-right"></i></a
+                ><a href="/demo" class="btn outline"
+                  ><i data-lucide="circle-play"></i> Explore Demo</a
+                >
+              </div>
+              <div class="hero-links">
+                <a href="/plan">Continue as Guest</a> ·
+                <a href="/login">Sign In</a> ·
+                <a href="/register">Create Free Account</a>
+              </div>
+            </div>
+            <div class="beacon" aria-label="Illustrative forecast">
+              <div class="float">
+                <span class="tile amber"><i data-lucide="cloud-fog"></i></span>
+                <div>
+                  <small>Visibility · Demo</small
+                  ><strong>80 m <b>High risk</b></strong>
+                </div>
+              </div>
+              <svg width="86" height="100" aria-hidden="true">
+                <path
+                  d="M5 0v30q0 15 15 15h45q15 0 15 15v36"
+                  fill="none"
+                  stroke="white"
+                  stroke-width="2"
+                  stroke-dasharray="5 5"
+                />
+              </svg>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </section>
+        <div class="wrap">
+          <a class="preview panel" href="#demo">
+            <div>
+              <span class="cap">Journey preview <b>Simulated</b></span>
+              <h3>Hyderabad <i data-lucide="arrow-right"></i> Vijayawada</h3>
+              <small>Car · 275 km · 4 hr 30 min</small>
+            </div>
+            <div>
+              <span class="tile"><i data-lucide="sunrise"></i></span>
+              <div>
+                <small>Suggested departure</small>
+                <h3>9:00 AM</h3>
+              </div>
+            </div>
+            <div>
+              <span class="tile mint"><i data-lucide="radar"></i></span>
+              <div>
+                <small>Monitoring</small>
+                <h3>Active</h3>
+              </div>
+            </div>
+            <div>
+              <span class="tile violet"><i data-lucide="sparkles"></i></span>
+              <div>
+                <small>AI preview · Illustrative</small
+                ><strong>Wait for clearer visibility</strong>
+              </div>
+              <i data-lucide="chevron-right"></i>
+            </div>
+          </a>
+          <section id="features" class="block">
+            <span class="cap">Features</span>
+            <h2>Smarter journeys. Clearer decisions.</h2>
+            <div class="grid features"></div>
+          </section>
+          <section id="steps" class="block">
+            <span class="cap">How it works</span>
+            <h2>From the first turn to the last.</h2>
+            <div class="grid" id="timeline"></div>
+            <a href="#demo" class="btn"
+              >Try the interactive demo <i data-lucide="arrow-right"></i
+            ></a>
+          </section>
+          <section id="technology" class="block">
+            <span class="cap">Technology</span>
+            <h2>Inside FogGuardian</h2>
+            <p>
+              Explore the AWS deployment. The local demo runs on Python and
+              SQLite.
+            </p>
+            <div id="tech"></div>
+          </section>
+          <section id="about" class="block">
+            <span class="cap">About FogGuardian</span>
+            <h2>Helping you reach home, not just your destination.</h2>
+            <p>
+              Weather at either end can hide a stretch of dense fog between
+              cities. FogGuardian checks the forecast along your road at the
+              times you expect to pass through. Review official advisories and
+              local conditions before leaving. Use only when safely stopped.
+            </p>
+            <details id="privacy">
+              <summary>Terms, privacy, data sources and limitations</summary>
+              <p>
+                By using FogGuardian you agree to use the service responsibly,
+                respect usage limits and check local conditions independently.
+                Do not enter personal contact details into the planner. Cognito
+                handles sign-in, verification and recovery emails.
+              </p>
+              <p>
+                Local journeys and inbox entries are stored for up to 30 days in
+                SQLite. The hosted service uses DynamoDB. Signed-in journeys
+                expire after 30 days. Profile preferences and favourites expire
+                after a year without updates. Guest results stay in this page.
+                Optional AI uses a temporary forecast snapshot with place names
+                and coordinates removed, accessible for 30 minutes. We limit
+                public use with short-lived counters and daily salted network
+                identifiers. Delete a trip from History to remove its stored
+                check-ins and alerts. Live searches and coordinates go to HeiGIT
+                and Open-Meteo. Online maps request tiles from OpenStreetMap.
+                Live assistant questions and trip data may go to Google. Avoid
+                personal or sensitive details. Free-tier prompts may be used to
+                improve Google products. Speech may use your device provider.
+              </p>
+              <p>
+                These sampled forecasts are estimates. Risk thresholds are
+                experimental. Exposure measures distance and cannot predict
+                accidents. Check-ins cannot detect emergencies. No road safety
+                guarantee or emergency response is provided.
+              </p>
+            </details>
+            <details>
+              <summary>Share feedback</summary>
+              <p>
+                Include your device, the steps you took and what you expected.
+                Remove personal locations and credentials. Save the note locally
+                and share it directly with the project team.
+              </p>
+              <label
+                >Feedback<textarea
+                  maxlength="1500"
+                  id="feedback"
+                ></textarea></label
+              ><button class="btn" id="save-note">Save feedback note</button>
+            </details>
+          </section>
+        </div>
+      </main>
+      <footer>
+        <div class="wrap row">
+          <a class="brand" href="#home"
+            ><img src="/assets/logo.svg" alt="" />FogGuardian</a
+          ><a href="#privacy">Privacy &amp; limitations</a
+          ><a href="https://open-meteo.com/">Weather by Open-Meteo</a
+          ><a href="https://www.openstreetmap.org/copyright"
+            >© OpenStreetMap contributors</a
+          ><button class="quiet" data-act="share">Share website</button
+          ><button class="quiet motion">Pause effects</button>
+        </div>
+      </footer>
+    </div>
+    <div id="workspace" hidden>
+      <aside></aside>
+      <div class="page">
+        <div class="bar row">
+          <button
+            class="mobile quiet menu"
+            aria-label="Toggle app navigation"
+            aria-expanded="false"
+          >
+            <i data-lucide="menu"></i></button
+          ><span id="mode"></span
+          ><button id="exit-demo" hidden class="quiet" data-act="switch">
+            Exit demo</button
+          ><a href="#notifications" aria-label="Notifications" class="bell"
+            ><i data-lucide="bell"></i></a
+          ><select aria-label="Language" id="language">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </div>
+        <main id="view" tabindex="-1"></main>
+        <p id="safety"></p>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+FogGuardian project materials, 2026
+
+All rights reserved by the respective rights holders. No open-source licence for the original project has been selected by the owner. Review licensing before redistribution. This notice does not restrict third-party rights.
+
+Bundled dependencies retain their own terms, reproduced in frontend/vendor:
+Leaflet (leaflet.txt), Chart.js (chart.txt), Lucide (lucide.txt), Manrope (manrope.txt).
+Python and development dependencies are installed separately under their respective licences. Their pinned manifests are included.
+Weather attribution: Open-Meteo, https://open-meteo.com/
+Routing attribution: openrouteservice.org by HeiGIT, https://openrouteservice.org/
+Map data: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+The included map backdrop and sample journeys are illustrative fixtures. No third-party tile cache is distributed.
+The winter landscape was generated with OpenAI imagegen.

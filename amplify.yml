@@ -1,0 +1,10 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - node scripts/hosting.js
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - '**/*'

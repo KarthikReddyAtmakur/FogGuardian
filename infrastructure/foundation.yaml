@@ -1,0 +1,85 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FogGuardian manual static hosting and private SAM artifacts
+Resources:
+  Site:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Sub '${AWS::StackName}-web'
+      Platform: WEB
+      EnableBranchAutoDeletion: false
+      Tags:
+        - {Key: Project, Value: FogGuardian}
+        - {Key: Environment, Value: demo}
+      CustomRules:
+        - {Source: '/plan', Target: '/index.html', Status: '200'}
+        - {Source: '/login', Target: '/index.html', Status: '200'}
+        - {Source: '/register', Target: '/index.html', Status: '200'}
+        - {Source: '/forgot-password', Target: '/index.html', Status: '200'}
+        - {Source: '/reset-password', Target: '/index.html', Status: '200'}
+        - {Source: '/first-login', Target: '/index.html', Status: '200'}
+        - {Source: '/verify', Target: '/index.html', Status: '200'}
+        - {Source: '/dashboard', Target: '/index.html', Status: '200'}
+        - {Source: '/history', Target: '/index.html', Status: '200'}
+        - {Source: '/favourites', Target: '/index.html', Status: '200'}
+        - {Source: '/profile', Target: '/index.html', Status: '200'}
+        - {Source: '/about', Target: '/index.html', Status: '200'}
+        - {Source: '/journey', Target: '/index.html', Status: '200'}
+        - {Source: '/demo', Target: '/index.html', Status: '200'}
+        - {Source: '/privacy', Target: '/index.html', Status: '200'}
+        - {Source: '/change-password', Target: '/index.html', Status: '200'}
+        - {Source: '/add-email', Target: '/index.html', Status: '200'}
+        - {Source: '/assistant', Target: '/index.html', Status: '200'}
+        - {Source: '/monitoring', Target: '/index.html', Status: '200'}
+        - {Source: '/family', Target: '/index.html', Status: '200'}
+        - {Source: '/notifications', Target: '/index.html', Status: '200'}
+        - {Source: '/settings', Target: '/index.html', Status: '200'}
+        - {Source: '/how-it-works', Target: '/index.html', Status: '200'}
+        - {Source: '/features', Target: '/index.html', Status: '200'}
+        - {Source: '/technology', Target: '/index.html', Status: '200'}
+        - {Source: '/content', Target: '/index.html', Status: '200'}
+      CustomHeaders: |
+        customHeaders:
+          - pattern: '**/*'
+            headers:
+              - key: X-Content-Type-Options
+                value: nosniff
+              - key: Referrer-Policy
+                value: strict-origin-when-cross-origin
+              - key: X-Frame-Options
+                value: DENY
+              - key: Content-Security-Policy
+                value: "default-src 'self'; connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com https://*.auth.us-east-1.amazoncognito.com https://cognito-idp.us-east-1.amazonaws.com; form-action 'self'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'"
+  Main:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt Site.AppId
+      BranchName: main
+      EnableAutoBuild: false
+      EnablePullRequestPreview: false
+      Stage: DEVELOPMENT
+  Artifacts:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags:
+        - {Key: Project, Value: FogGuardian}
+        - {Key: Environment, Value: demo}
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncomplete
+            Status: Enabled
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+Outputs:
+  AppId: {Value: !GetAtt Site.AppId}
+  Origin: {Value: !Sub 'https://main.${Site.DefaultDomain}'}
+  ArtifactBucket: {Value: !Ref Artifacts}
