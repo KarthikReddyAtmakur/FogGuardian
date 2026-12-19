@@ -1,30 +1,24 @@
 # FogGuardian
 
-AI-powered fog risk assessment and journey planning for Indian roads.
+Check where fog could affect a drive in India and compare departure times without signing in.
 
 **[Open FogGuardian](https://main.d2joak1ogp9890.amplifyapp.com/)** · [Plan a journey](https://main.d2joak1ogp9890.amplifyapp.com/plan) · [Explore simulated fog](https://main.d2joak1ogp9890.amplifyapp.com/demo)
 
-You can try the live journey planner without signing in.
-
 ![FogGuardian homepage with a preview of the Hyderabad to Vijayawada drive](docs/screenshots/home.png)
 
-## The problem
+## Plan a journey
 
-On a winter morning, the forecast can look clear at both ends of a drive. A stretch of road two hours away may have poor visibility by the time you reach it. Would waiting an hour help, and could you still arrive on time?
+A highway can be foggy even when both cities are clear. Enter your starting point, destination and departure time in IST. Choose how long you can delay the trip and set an arrival deadline if needed.
 
-## What it does
+The map and chart show where visibility may drop and when you’ll reach each stretch. **Exposure** is the percentage of the route rated high or critical risk.
 
-Choose two places in India, a departure time and how long you can delay the trip. Add an arrival deadline if you have one. FogGuardian shows where visibility may be lowest, when you expect to reach that section and how much of the drive falls into each departure window’s high or critical risk range.
+In the [Hyderabad–Vijayawada simulation](https://main.d2joak1ogp9890.amplifyapp.com/demo), delaying departure from 05:00 to 09:00 improves minimum visibility from 80 to 1,500 metres. But arriving at 13:30 would mean missing a noon deadline.
 
-The [severe fog example](https://main.d2joak1ogp9890.amplifyapp.com/demo) illustrates the trade-off. On the simulated Hyderabad–Vijayawada drive, leaving at 09:00 instead of 05:00 improves the minimum visibility from 80 to 1,500 metres. It also moves arrival to 13:30. Set a noon deadline and that option no longer qualifies.
+Forecasts can miss local fog, so even a low risk rating cannot guarantee a safe drive. Check current conditions and official advisories before setting out.
 
-## Features
+You can print any report. Sign in before planning to save journeys and favourite routes on your dashboard. Core controls support English, Hindi and Telugu. Seven labelled scenarios are available in Demo Mode.
 
-- Search Indian locations, swap endpoints and plan as a guest.
-- Inspect forecast samples on an interactive map, compare departure times and print the report.
-- Request a Gemini explanation of the comparison or use the calculated results on their own.
-- Register and sign in to revisit saved journeys and favourite routes on a personal dashboard.
-- Switch core controls between English, Hindi and Telugu. Explore seven labelled simulation scenarios.
+**Guest limits** apply per browser. You can request up to five live analyses and two AI explanations each day. Limits reset at midnight UTC (05:30 IST). Shared network and provider quotas also apply. Refreshing clears guest results.
 
 ## Screenshots
 
@@ -36,11 +30,10 @@ The [severe fog example](https://main.d2joak1ogp9890.amplifyapp.com/demo) illust
 
 ## How it works
 
-1. [OpenRouteService](backend/app/providers.py) resolves the selected places and returns road geometry and driving times.
-2. The [Python engine](backend/app/engine.py) samples the route roughly every 20 km, up to 32 points. It estimates passage times from driving steps, falling back to distance when step timing is incomplete.
-3. Each point uses the nearest hourly Open-Meteo forecast within 30 minutes of arrival. A segment takes the worse of its two visibility ratings. Missing readings leave the segment unknown.
-4. The engine compares departures in 30-minute steps. It excludes incomplete or late options, then ranks the rest by worst risk, percentage of distance at high or critical risk, and departure time.
-5. The [results view](frontend/js/dashboard.js) draws the route and chart. With consent, [Gemini](backend/app/agent.py) can call tools to explain the calculated results. Python determines the ranking even when the model is unavailable.
+1. [OpenRouteService](backend/app/providers.py) supplies the route and driving times. The [Python engine](backend/app/engine.py) estimates arrival at roughly 20 km intervals, capped at 32 points.
+2. Each point uses the nearest hourly Open-Meteo forecast within 30 minutes of arrival. A segment takes the worse of its endpoint ratings. Missing data leaves it unclassified.
+3. Python compares departure times in 30-minute steps, excluding incomplete forecasts and late arrivals. It prioritises lower peak risk, then lower exposure, then earlier departure.
+4. The [results page](frontend/js/dashboard.js) works without AI. With consent, [Google Gemini](backend/app/agent.py) can explain how the options compare.
 
 ## AWS architecture
 
@@ -56,19 +49,13 @@ The [severe fog example](https://main.d2joak1ogp9890.amplifyapp.com/demo) illust
 | AWS Secrets Manager | Keeps provider keys on the backend |
 | Amazon CloudWatch | Collects operational logs and metrics |
 
-The [CloudFormation foundation](infrastructure/foundation.yaml) includes private S3 artifact storage. The [SAM application](infrastructure/template.yaml) expects existing restricted execution roles. EventBridge Scheduler is disabled, the monitoring worker is idle and SNS has no subscribers. Amazon Bedrock is disabled. The [GitHub workflow](.github/workflows/checks.yml) runs tests only.
-
-## Technology stack
-
-[Frontend](frontend) · HTML, CSS, JavaScript, Leaflet.js, OpenStreetMap and Chart.js
-
-[Backend](backend/app) · Python 3.12, FastAPI, SQLite locally and AWS Lambda with DynamoDB when hosted
-
-[Providers](backend/app/providers.py) · OpenRouteService, Open-Meteo and Google Gemini
+[CloudFormation](infrastructure/foundation.yaml) provisions private S3 artifact storage. The [SAM template](infrastructure/template.yaml) uses existing restricted roles. EventBridge Scheduler and Amazon Bedrock are disabled. SNS has no subscribers. [GitHub Actions](.github/workflows/checks.yml) runs tests only.
 
 ## Running locally
 
-Use Git, Python 3.12 and a POSIX shell. The frontend assets are bundled. The simulation needs no AWS account or provider keys.
+The [frontend](frontend) uses HTML, CSS, JavaScript, Leaflet, OpenStreetMap and Chart.js. The [FastAPI backend](backend/app) uses browser sessions and SQLite locally. Cognito accounts are available on the hosted site.
+
+Use Git, Python 3.12 and a POSIX shell. Demo Mode needs no AWS account or provider keys.
 
 ```sh
 git clone https://github.com/KarthikReddyAtmakur/FogGuardian.git
@@ -78,34 +65,30 @@ cp .env.example .env
 sh scripts/start-dev.sh
 ```
 
-Open [the planner](http://127.0.0.1:5500) and select **Explore Demo**. [FastAPI documentation](http://127.0.0.1:8080/docs) runs on the second port. If either port is busy, use the addresses printed by the launcher. Stop both services with Ctrl+C.
+Open [the local site](http://127.0.0.1:5500) and choose **Explore Demo**. [FastAPI docs](http://127.0.0.1:8080/docs) run on port 8080. If either port is busy, the launcher prints alternative addresses. Press Ctrl+C to stop both services.
 
-For the [automated tests](tests), install Node.js 22 or newer with npm. Development setup installs the pinned dependencies and Chromium.
+### Configuration
+
+For live planning, add your keys to the ignored `.env` file and restart. See [.env.example](.env.example) for defaults.
+
+| Setting | Purpose |
+| --- | --- |
+| `ORS_API_KEY`, `ORS_BASE_URL` | Live search and directions. Keep the supplied HeiGIT endpoint. |
+| `GEMINI_API_KEY`, `AI_PROVIDER`, `GEMINI_MODEL` | Enable optional Gemini explanations. |
+| `FRONTEND_PORT`, `BACKEND_PORT` | Set these in your shell to change the preferred ports. |
+| `DEMO_ONLY=1` | Disable live providers. |
+
+### Tests
+
+The [test suite](tests) requires Node.js 22+ and npm. Development setup installs Chromium.
 
 ```sh
 sh scripts/setup.sh --dev
 sh scripts/test.sh
 ```
 
-## Configuration
-
-For live planning, enter your own keys in the ignored `.env` file and restart. See [.env.example](.env.example). Keep credentials out of the frontend.
-
-| Setting | Purpose |
-| --- | --- |
-| `ORS_API_KEY`, `ORS_BASE_URL` | Live search and driving directions. Keep the supplied HeiGIT endpoint |
-| `GEMINI_API_KEY`, `AI_PROVIDER`, `GEMINI_MODEL` | Optional Gemini explanations |
-| `FRONTEND_PORT`, `BACKEND_PORT` | Override the launcher ports in your shell |
-| `DEMO_ONLY=1` | Start with live providers disabled |
-
-## Limitations
-
-Visibility forecasts can miss local fog. These risk bands are planning estimates and cannot guarantee road safety. Check current conditions and official advisories before driving.
-
-Hosted guests get five live analyses and two explanations per browser identifier per UTC day. Shared provider and network limits also apply. Refreshing clears guest results. Use the hosted app for Cognito accounts. The local app uses browser sessions and SQLite.
-
 ## Author
 
 [Karthik Reddy](https://github.com/KarthikReddyAtmakur)
 
-OpenAI Codex assisted extensively with design, implementation, testing, infrastructure and documentation. OpenAI image generation produced the winter landscape. Google Gemini provides optional explanations in the running application. See [licence and credits](LICENSE).
+OpenAI Codex assisted extensively with design, implementation, testing, infrastructure and documentation. OpenAI image generation produced the winter landscape. See [licence and credits](LICENSE).
